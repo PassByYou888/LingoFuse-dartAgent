@@ -1,8 +1,53 @@
 # LingoFuse-dartAgent — Dart Client for Z-AgentHub
 
+English | [简体中文](README_zh.md)
+
 **Official Dart client for [Z-AgentHub](https://github.com/PassByYou888/Z-AgentHub).** It connects to the unified LingoFuse JSON protocol and does not contain a self-hosted Python LLM or agent service.
 
 All agent capabilities — local or remote models, multimodal input, structured output, sessions, task orchestration, MCP and authentication — are provided by Z-AgentHub. This package supplies the Dart client, the bundled LingoFuse Dart binding and an interoperability probe.
+
+---
+
+<!-- z-agenthub-language-fit-start -->
+
+## Dart: one codebase, an Agent behind every tap
+
+A Flutter product team ships the same feature to Android, iOS, desktop and web, then discovers that every platform has a slightly different way to fail. An Agent that lives behind a typed Dart client can turn one intent into a consistent device-aware flow.
+
+### Flutter moment: pain and Agent-assisted path
+
+| App moment | Flutter pain | Dart client + Hub |
+| --- | --- | --- |
+| Multi-step form | State lost on rotation | Session holds form steps |
+| Device lookup | Platform channel per OS | One typed tool interface |
+| Error recovery | Generic dialog and retry | Agent proposes next action |
+
+### Tap to platform action, with one control point
+
+```mermaid
+flowchart LR
+    Tap["Tap or form submit"] --> UI["Flutter widget"]
+    UI --> Client["Dart ZAgentHub client"]
+    Client --> Hub["Z-AgentHub plan"]
+    Hub --> Tool["Device or app tool"]
+    Tool --> Platform["Android / iOS / desktop / web"]
+    Platform --> State["Validated UI state"]
+    State --> UI
+```
+
+### Where cross-platform UI work breaks down
+
+- Widget state, async gaps and platform channels interact badly; a flow that works on one platform can overflow or stall on another.
+- Dart's backend ecosystem is small, so teams either hand-roll services or add a second language just to reach an Agent.
+- Generated widgets often look plausible but ignore lifecycle, accessibility or platform differences, creating rework at review time.
+
+### What this client makes practical for Flutter teams
+
+- Use a typed Dart client and bundled binding from app, desktop or a small Dart service; Z-AgentHub owns models, sessions and tool planning.
+- Expose device-safe actions such as form filling, local file reads and notification preparation as tools, then let the Hub request them one step at a time.
+- Keep the same session visible to a web console or a backend worker, so a user can start on a phone and finish on a larger screen.
+
+The Hub reasons, plans and stores sessions; this repository supplies the Dart client, binding and probe. Flutter keeps control of rendering, lifecycle and platform UX.
 
 ---
 

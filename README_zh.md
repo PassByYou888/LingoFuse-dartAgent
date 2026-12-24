@@ -1,8 +1,53 @@
 # LingoFuse-dartAgent — Z-AgentHub 官方 Dart 客户端
 
+[English](README.md) | 简体中文
+
 **Z-AgentHub 的官方 Dart 客户端。** 它通过统一的 LingoFuse JSON 协议接入应用中枢，不包含自建的 Python LLM 或智能体服务。
 
 本地或远端模型、多模态输入、结构化输出、会话、任务编排、MCP 与鉴权均由 Z-AgentHub 提供。本仓库只提供 Dart 客户端、内置的 LingoFuse Dart 绑定和联调探针。
+
+---
+
+<!-- z-agenthub-language-fit-start -->
+
+## Dart：一套代码，让每一次点击背后都有 Agent
+
+Flutter 团队把同一个功能发到 Android、iOS、桌面和 Web，然后发现每个平台的失败方式都略有不同。放在类型化 Dart 客户端后面的 Agent，可以把一个意图变成一致、感知设备的流程。
+
+### Flutter 场景：烦恼与 Agent 通路
+
+| 应用场景 | Flutter 烦恼 | Dart 客户端加 Hub |
+| --- | --- | --- |
+| 多步表单 | 旋转后状态丢失 | 会话保存表单步骤 |
+| 设备查询 | 每个系统一套通道 | 统一类型化工具接口 |
+| 错误恢复 | 通用弹窗加重试 | Agent 提出下一步动作 |
+
+### 一次点击到平台动作，一个控制点
+
+```mermaid
+flowchart LR
+    Tap["点击或提交表单"] --> UI["Flutter Widget"]
+    UI --> Client["Dart ZAgentHub 客户端"]
+    Client --> Hub["Z-AgentHub 规划"]
+    Hub --> Tool["设备或应用工具"]
+    Tool --> Platform["Android / iOS / 桌面 / Web"]
+    Platform --> State["校验后的 UI 状态"]
+    State --> UI
+```
+
+### 跨端 UI 工作为什么容易崩
+
+- Widget 状态、异步间隙和平台通道互相影响；一个平台正常的流程，换端就可能溢出或卡住。
+- Dart 后端生态较小，团队要么手写服务，要么为了接 Agent 再引入一门语言。
+- 生成的 Widget 看起来像样，却常忽略生命周期、可访问性或平台差异，评审时又要返工。
+
+### Dart 客户端给 Flutter 团队的实际价值
+
+- 在应用、桌面端或小型 Dart 服务里使用类型化客户端和内置绑定；模型、会话和工具规划归 Z-AgentHub。
+- 把表单填写、本地文件读取、通知准备等设备安全动作暴露成工具，由 Hub 一步一步请求执行。
+- Web 控制台或后端 Worker 能看到同一会话，用户能在手机上开始、在大屏上继续。
+
+Hub 负责推理、规划和会话存储；本仓库提供 Dart 客户端、绑定和探针。渲染、生命周期和平台体验仍归 Flutter。
 
 ---
 
