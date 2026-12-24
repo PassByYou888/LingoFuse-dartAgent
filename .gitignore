@@ -1,1 +1,5 @@
-seed
+.dart_tool/
+.packages
+build/
+pubspec.lock
+.DS_Store

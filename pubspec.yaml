@@ -1,0 +1,11 @@
+name: lingofuse_dart_agent
+description: Official Dart client for Z-AgentHub over the LingoFuse JSON protocol.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  ffi: ^2.1.0
+  path: ^1.9.0
