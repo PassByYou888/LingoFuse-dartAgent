@@ -1,0 +1,174 @@
+# LingoFuse-dartAgent — Dart Client for Z-AgentHub
+
+**Official Dart client for [Z-AgentHub](https://github.com/PassByYou888/Z-AgentHub).** It connects to the unified LingoFuse JSON protocol and does not contain a self-hosted Python LLM or agent service.
+
+All agent capabilities — local or remote models, multimodal input, structured output, sessions, task orchestration, MCP and authentication — are provided by Z-AgentHub. This package supplies the Dart client, the bundled LingoFuse Dart binding and an interoperability probe.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph CLIENT["Dart side (this repository)"]
+        APP["Dart application"]
+        SDK["Client<br/>lib/z_agenthub_client.dart"]
+        PROBE["Probe<br/>bin/z_agenthub_probe.dart"]
+        BIND["Vendored binding<br/>lib/src/**"]
+    end
+    subgraph LF["LingoFuse"]
+        EP["ipc:z_agenthub"]
+        NAME["ZAgentHub"]
+        DLL["LingoFuse64.dll"]
+    end
+    subgraph HUB["Z-AgentHub server"]
+        RT["HubRuntime"]
+        CAP["Models / multimodal / sessions / orchestration / MCP"]
+    end
+    APP --> SDK --> BIND --> EP --> NAME --> RT
+    PROBE --> SDK
+    BIND --> DLL
+    RT --> CAP
+```
+
+| Layer | Responsibility |
+| --- | --- |
+| Z-AgentHub | Agent loop, models, sessions, MCP, auth |
+| LingoFuse | IPC transport, JSON Call and error envelope |
+| This package | Dart client, bundled binding and probe |
+
+---
+
+## Unified protocol
+
+- Default endpoint: `ipc:z_agenthub`
+- Target application: `ZAgentHub`
+- Transport: LingoFuse JSON Call
+- Success envelope: `{"ok":true,"status":200,"data":{...}}`
+- Error envelope: `{"ok":false,"status":<code>,"error":"...","data":{...}}`
+- Authentication: add a `token` field when the server enables auth
+- Capabilities: 22 JSON APIs for discovery, sessions, tasks and orchestration
+
+`service_info` returns service information directly; every other business API uses the envelope. The client calls `service_info`, `health` and `manifest` first, then creates a session or submits tasks.
+
+### Client API
+
+```dart
+import 'package:lingofuse_dart_agent/z_agenthub.dart';
+
+void main() {
+  final client = Client.connect(const ClientOptions(
+    endpoint: 'ipc:z_agenthub',
+    appName: 'ZAgentHub',
+    timeoutMs: 10000,
+  ));
+  try {
+    final info = client.serviceInfo();
+    final session = client.createSession('dart-demo');
+    final reply = client.chat(
+      'Summarize the current task',
+      ChatOptions(sessionId: session.id),
+    );
+    print('${info['version']} ${reply.answer}');
+    client.deleteSession(session.id);
+  } finally {
+    client.close();
+  }
+}
+```
+
+Methods:
+
+- `Client.connect(options)` / `close()`: manage the LingoFuse IPC connection
+- `callRaw(api, payload)`: generic raw call returning the full JSON object
+- `serviceInfo()`, `health()`, `manifest()`, `tools()`: discovery
+- `createSession(title, agent: ...)`: create a session
+- `listSessions(limit: ...)`, `getSession(id)`, `deleteSession(id)`: sessions
+- `chat(message, options)`: send a message, return task id, task and answer
+- `Transport`: injectable transport used by the protocol self-test
+
+Any of the 22 APIs can be called through `callRaw`.
+
+---
+
+## Quick start
+
+### 1. Start the Z-AgentHub LingoFuse server
+
+Follow the [Z-AgentHub client integration guide](https://github.com/PassByYou888/Z-AgentHub/blob/main/docs/CLIENT_INTEGRATION.md) and start the server on `ipc:z_agenthub`.
+
+### 2. Requirements
+
+- Dart 3.6 or later
+- `ffi` and `path` packages from pub (resolved by `dart pub get`)
+- `LingoFuse64.dll` / `liblingofuse.so` / `liblingofuse.dylib` and its companion libraries on the loader search path
+
+### 3. Fetch dependencies and run the protocol self-test
+
+```powershell
+dart pub get
+dart run test/protocol_self_test.dart
+```
+
+Expected result: `passed=9 failed=0`.
+
+### 4. Run the interoperability probe
+
+```powershell
+dart run bin/z_agenthub_probe.dart
+```
+
+Or pass arguments:
+
+```powershell
+dart run bin/z_agenthub_probe.dart --endpoint ipc:z_agenthub --app ZAgentHub --timeout 10000 --chat "Hello"
+```
+
+Use `--session <id>` to join an existing session, `--keep-session` to keep a created session, and `--delete-session` to delete the target session before exit. Environment variables: `Z_AGENTHUB_ENDPOINT`, `Z_AGENTHUB_APP`, `Z_AGENTHUB_TOKEN`, `Z_AGENTHUB_SESSION`.
+
+Successful output is one JSON object. The native library may print a `Quiet = True` status line before it. The object contains `service`, `version`, `apis_count`, `health_ok`, `tools_count`, `session_ok`, `list_contains_session`, `roundtrip` and `session_deleted`.
+
+---
+
+## Repository layout
+
+| Path | Description |
+| --- | --- |
+| `lib/z_agenthub.dart` | Public library entry point |
+| `lib/z_agenthub_client.dart` | Z-AgentHub Dart client and LingoFuse transport |
+| `lib/lingofuse.dart`, `lib/src/**` | Vendored LingoFuse Dart binding |
+| `bin/z_agenthub_probe.dart` | Unified-protocol probe |
+| `test/protocol_self_test.dart` | Protocol and client self-test |
+| `pubspec.yaml` | Package manifest (`ffi`, `path`) |
+
+---
+
+## Cross-language interoperability
+
+All official clients share the same endpoint, target application name and JSON contract:
+
+- [LingoFuse-pasAgent](https://github.com/PassByYou888/LingoFuse-pasAgent) (Pascal v1)
+- [LingoFuse-pasAgent-v3](https://github.com/PassByYou888/LingoFuse-pasAgent-v3) (Pascal v3)
+- [LingoFuse-cppAgent](https://github.com/PassByYou888/LingoFuse-cppAgent) (C++)
+- [LingoFuse-csharpAgent](https://github.com/PassByYou888/LingoFuse-csharpAgent) (C#)
+- [LingoFuse-tsAgent](https://github.com/PassByYou888/LingoFuse-tsAgent) (TypeScript)
+- [LingoFuse-goAgent](https://github.com/PassByYou888/LingoFuse-goAgent) (Go)
+- [LingoFuse-rustAgent](https://github.com/PassByYou888/LingoFuse-rustAgent) (Rust)
+- [LingoFuse-javaAgent](https://github.com/PassByYou888/LingoFuse-javaAgent) (Java)
+- [LingoFuse-pythonAgent](https://github.com/PassByYou888/LingoFuse-pythonAgent) (Python)
+- [LingoFuse-rubyAgent](https://github.com/PassByYou888/LingoFuse-rubyAgent) (Ruby)
+- [LingoFuse-dartAgent](https://github.com/PassByYou888/LingoFuse-dartAgent) (Dart, this repository)
+
+Sessions and tasks created by one language client are stored in the same Z-AgentHub instance and can be inspected or continued by any other client.
+
+---
+
+## Boundaries
+
+- This package does not contain model inference, the agent loop, provider gateway, session storage, task orchestration or an MCP server. Those belong to Z-AgentHub.
+- Server capabilities are defined by the live `manifest` response.
+- `lib/src/**` is the low-level LingoFuse Dart binding; `lib/z_agenthub_client.dart` adds the Z-AgentHub protocol client on top of it.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
